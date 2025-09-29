@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>Susun Kata Arab</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            direction: rtl;
+            text-align: center;
+        }
+        .word-bank, .drop-area {
+            border: 2px dashed #ccc;
+            padding: 10px;
+            margin: 20px auto;
+            width: 80%;
+            min-height: 50px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .word {
+            padding: 10px 15px;
+            background-color: #f0f0f0;
+            border: 1px solid #aaa;
+            cursor: grab;
+            user-select: none;
+        }
+        .drop-area {
+            background-color: #f9f9f9;
+        }
+        button {
+            margin: 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        #feedback {
+            font-weight: bold;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>🧠 رتب الكلمات التالية</h2>
+
+<div id="wordBank" class="word-bank"></div>
+
+<h3>اسحب الكلمات هنا بالترتيب الصحيح:</h3>
+<div id="dropArea" class="drop-area" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+
+<div>
+    <button onclick="checkAnswer()">✔️ Cek Jawaban</button>
+    <button onclick="resetAll()">🔄 Reset</button>
+</div>
+
+<div id="feedback"></div>
+
+<script>
+    const correctOrder = ["السوق", "الى", "اذهب", "انا"];
+    let words = [...correctOrder];
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            let j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function createWordElements() {
+        const bank = document.getElementById("wordBank");
+        bank.innerHTML = "";
+        words.forEach((word, index) => {
+            const span = document.createElement("span");
+            span.textContent = word;
+            span.className = "word";
+            span.draggable = true;
+            span.id = "word-" + index;
+            span.ondragstart = drag;
+            bank.appendChild(span);
+        });
+    }
+
+    function allowDrop(ev) {
+        ev.preventDefault();
+    }
+
+    function drag(ev) {
+        ev.dataTransfer.setData("text", ev.target.id);
+    }
+
+    function drop(ev) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        const wordElem = document.getElementById(data);
+        if (wordElem) {
+            document.getElementById("dropArea").appendChild(wordElem);
+        }
+    }
+
+    function checkAnswer() {
+        const dropArea = document.getElementById("dropArea");
+        const droppedWords = Array.from(dropArea.children).map(elem => elem.textContent.trim());
+
+        const feedback = document.getElementById("feedback");
+
+        if (droppedWords.join() === correctOrder.join()) {
+            feedback.textContent = "✅ Jawaban Anda Benar!";
+            feedback.style.color = "green";
+        } else {
+            feedback.textContent = "❌ Jawaban Anda Salah. Silakan ulangi lagi.";
+            feedback.style.color = "red";
+        }
+    }
+
+    function resetAll() {
+        words = [...correctOrder];
+        shuffle(words);
+        createWordElements();
+        document.getElementById("dropArea").innerHTML = "";
+        document.getElementById("feedback").textContent = "";
+    }
+
+    // Inisialisasi awal
+    shuffle(words);
+    createWordElements();
+</script>
+
+</body>
+</html>
